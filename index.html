@@ -630,7 +630,7 @@ function loginView(msg){
   <p class="muted" id="lm" role="status">${esc(msg||'')}</p></form>`;
   const v=()=>({email:document.getElementById('le').value.trim(),password:document.getElementById('lp').value}),m=t=>document.getElementById('lm').textContent=t;
   document.getElementById('lf').onsubmit=async e=>{e.preventDefault();m('Entrando…');const {error}=await sb.auth.signInWithPassword(v());if(error)m(error.message=='Invalid login credentials'?'Email o contraseña incorrectos.':error.message.includes('confirm')?'Confirma primero tu email (revisa tu correo).':error.message);else location.reload()};
-  document.getElementById('ls').onclick=async()=>{const x=v();if(!x.email||x.password.length<6){m('Escribe tu email y una contraseña de al menos 6 caracteres.');return}m('Creando cuenta…');const {data,error}=await sb.auth.signUp(x);if(error)m(error.message);else if(data.session)location.reload();else m('Te he enviado un email para confirmar la cuenta. Confírmala y vuelve aquí a entrar.')};
+  document.getElementById('ls').onclick=async()=>{const x=v();if(!x.email||x.password.length<6){m('Escribe tu email y una contraseña de al menos 6 caracteres.');return}m('Creando cuenta…');const {data,error}=await sb.auth.signUp({...x,options:{emailRedirectTo:location.origin+location.pathname}});if(error)m(error.message);else if(data.session)location.reload();else m('Te he enviado un email para confirmar la cuenta. Confírmala y vuelve aquí a entrar.')};
 }
 (async()=>{
   header();
