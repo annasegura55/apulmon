@@ -174,10 +174,10 @@ dialog.sheet::backdrop{background:rgba(23,23,26,.4)}
 .plan-d>b{font-size:15px;line-height:1.2;padding-top:10px}
 .plan-d>b span{display:block;color:var(--mut);font-weight:500;font-size:12px}
 .pr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;border-radius:18px;padding:6px;background:var(--k,var(--soft))}
-.pr select{flex:1 1 120px;font-weight:600;background:rgba(255,255,255,.8);border:0}
+.pr select{flex:1 1 0;font-weight:600;background:rgba(255,255,255,.8);border:0}
 .pr input[type=time]{width:auto;background:rgba(255,255,255,.8);border:0;min-height:40px;padding:4px 8px}
 .pr .rm{min-height:40px;width:40px;padding:0;background:rgba(255,255,255,.8);font-size:18px}
-.pr-h{--k:var(--hyk)}.pr-e{--k:var(--esk)}.pr-f{--k:#e6f0ff}.pr-b{--k:var(--soft)}
+.pr{flex-wrap:nowrap}.pr-b{flex-wrap:wrap}.pr-h{--k:var(--hyk)}.pr-e{--k:var(--esk)}.pr-f{--k:#e6f0ff}.pr-b{--k:var(--soft)}
 select.add{width:100%;color:var(--mut);background:transparent;border:1.5px dashed var(--line);font-weight:600}
 .seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;gap:2px}
 .seg label{padding:6px 12px;border-radius:999px;cursor:pointer;min-height:36px;display:flex;align-items:center;position:relative;font-weight:600;font-size:14px}
@@ -615,8 +615,9 @@ function warnHtml(wk){return wk.warn?.length?`<details class="warn"><summary>Aju
 /* ---------- Hoja de detalle ---------- */
 const sheet=document.getElementById('sheet');let onSheetClose=null;
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
-sheet.addEventListener('close',()=>{const f=onSheetClose;onSheetClose=null;if(f)f()});
-function openSheet(html,after){sheet.innerHTML=html;onSheetClose=after;sheet.showModal();sheet.scrollTop=0;sheet.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>sheet.close())}
+let sheetHash='';
+sheet.addEventListener('close',()=>{const f=onSheetClose;onSheetClose=null;if(f&&location.hash==sheetHash)f()});
+function openSheet(html,after){sheet.innerHTML=html;onSheetClose=after;sheetHash=location.hash;sheet.showModal();sheet.scrollTop=0;sheet.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>sheet.close())}
 function scale(n0,n1,val,attr,cls){let h=`<div class="scale ${cls||''}" role="group">`;for(let i=n0;i<=n1;i++)h+=`<button type="button" data-${attr}="${i}" aria-pressed="${val!=null&&val!==''&&+val==i}">${i}</button>`;return h+'</div>'}
 function sessionSheet(wk,m,s,after){
   const ty=TY(s),z=zones(),ex=exList(s),dt=s.day>=0?addD(m,s.day):null;
@@ -726,7 +727,7 @@ async function vNext(){
   for(let d=0;d<7;d++){
     const dt=addD(m,d);let rows='';
     wk.fixed.forEach((f,i)=>{if(f.day!=d)return;rows+=`<div class="pr pr-${f.k=='box'?'h':'e'}">${ptSel('fx:'+i,f.k)}<input type="time" data-fst="${i}" value="${hm(f.st)}" aria-label="Hora"><button class="rm" data-rm="fx:${i}" aria-label="Quitar">×</button></div>`});
-    if(wk.hol.includes(d))rows+=`<div class="pr pr-f">${ptSel('hol:'+d,'hol')}<span class="muted small" style="flex:1 1 100%;padding:0 6px">Más tiempo libre ese día (08:00–20:00)</span><button class="rm" data-rm="hol:${d}" aria-label="Quitar">×</button></div>`;
+    if(wk.hol.includes(d))rows+=`<div class="pr pr-f">${ptSel('hol:'+d,'hol')}<span class="muted small" style="flex:1 1 0;padding:0 4px;line-height:1.2">Más tiempo libre (08–20 h)</span><button class="rm" data-rm="hol:${d}" aria-label="Quitar">×</button></div>`;
     wk.blocks.forEach((b,i)=>{if(b.day!=d)return;rows+=`<div class="pr pr-b">${ptSel('bl:'+i,'blk')}${b.all?'<span class="small" style="padding:0 6px">todo el día</span>':`<input type="time" data-bf="${i}" value="${esc(b.from)}" aria-label="Desde"><input type="time" data-bt="${i}" value="${esc(b.to)}" aria-label="Hasta">`}<button class="rm" data-rm="bl:${i}" aria-label="Quitar">×</button></div>`});
     h+=`<div class="plan-d"><b>${DN[d]}<span>${dt.getDate()} ${MES[dt.getMonth()].slice(0,3)}</span></b><div>${rows}<select class="add" data-add="${d}" aria-label="Añadir actividad el ${DN[d]}"><option value="">+ Añadir…</option>${Object.entries(PT).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div></div>`;
   }
