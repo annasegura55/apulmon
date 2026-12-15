@@ -597,7 +597,7 @@ function daysHtml(wk,m,opt={}){
   for(let d=0;d<7;d++){
     const dt=addD(m,d),ss=wk.sessions.filter(s=>s.day==d).sort((a,b)=>a.st-b.st),bl=wk.blocks.filter(b=>b.day==d);
     h+=`<section class="day" id="d${d}" aria-label="${DN[d]}"><div class="dh">${DN[d]} <span class="muted">${dt.getDate()} ${MES[dt.getMonth()].slice(0,3)}${(wk.hol||[]).includes(d)?' · festivo':''}</span>${key(dt)==key(today())?'<span class="now">Hoy</span>':''}</div>`;
-    h+=bl.map(b=>`<div class="blk">No disponible ${b.all?'todo el día':esc(b.from)+'–'+esc(b.to)}${b.why?' · '+esc(b.why):''}</div>`).join('');
+    h+=bl.map(b=>`<div class="blk">Descanso ${b.all?'todo el día':esc(b.from)+'–'+esc(b.to)}${b.why?' · '+esc(b.why):''}</div>`).join('');
     h+=ss.map(s=>wkCard(s,opt)).join('')||'<div class="rest">Descanso</div>';
     h+='</section>';
   }
@@ -718,7 +718,7 @@ async function vWeek(){
 }
 
 /* ---------- Pestaña 2: próxima semana ---------- */
-const PT={box:'HYROX',esc:'Escalada',hol:'Festivo',blk:'No disponible'};
+const PT={box:'HYROX',esc:'Escalada',hol:'Festivo',blk:'Descanso'};
 async function vNext(){
   const m=addD(mon(today()),7*nextOff),lp=await lastPain(),wk=await getWeek(m,lp),w=wk.w;curMon=m;curHol=wk.hol;
   lede((nextOff==1?'Próxima semana':'Dentro de '+nextOff+' semanas')+' · '+fdate(m)+' – '+fdate(addD(m,6)));
