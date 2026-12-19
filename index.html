@@ -164,7 +164,12 @@ dialog.sheet::backdrop{background:rgba(23,23,26,.4)}
 .xb{position:absolute;right:14px;top:14px;width:42px;height:42px;padding:0;border-radius:50%;background:rgba(255,255,255,.75);font-size:22px;line-height:1}
 .sh-bd{padding:6px 18px calc(28px + env(safe-area-inset-bottom,0px))}
 .sh-bd h3{margin-top:22px}
-.desc{background:var(--card);border-radius:22px;padding:14px 16px;font-size:15.5px}
+.desc{background:var(--card);border-radius:22px;padding:14px 16px;font-size:15.5px;white-space:pre-line}
+.bimg{width:100%;border-radius:18px;display:block;margin-top:6px}
+.wod{margin-top:10px}
+.upl{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
+.upl input{position:absolute;opacity:0;width:1px;height:1px}
+.upl:focus-within{outline:2px solid var(--focus);outline-offset:2px}
 .exs{display:grid;gap:10px}
 .ex{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-radius:22px;padding:10px}
 .ex svg{width:132px;height:99px;border-radius:16px;display:block}
@@ -343,10 +348,46 @@ function plan(w){
 }
 const tpl=plan;
 const PH=w=>plan(w).ph;
-const FZ=R('Fuerza preventiva de rodilla',"Spanish squat o isométrico en pared 5×45\" · step-down lateral 3×10 · búlgara 3×8 · puente a una pierna 3×12 · abducción con banda 3×15 · gemelo a una pierna 3×15 · peso muerto rumano a una pierna 3×8.",25,5,'f');
-const MA=R('Movilidad A · cadera y rodilla',"Tobillo a la pared 2×10 · 90/90 de cadera 2×8 · flexor de cadera en caballero 2×40\" · cuádriceps 2×40\" · puente con pausa 2×12 · isométrico en pared 3×30\".",15,2,'m');
-const MB=R('Movilidad B · espalda y hombros',"Gato-camello 10 · rotación torácica 2×8 · libro abierto 2×8 · colgarse o dorsal en puerta 3×20\" · antebrazos 2×30\" · sentadilla profunda 2×45\".",15,2,'m');
-const FIX={box:{t:'HYROX',d:'Clase de HYROX en el box.',dur:60,rpe:8,k:'box',st:570},esc:{t:'Escalada',d:'Rocódromo.',dur:120,rpe:7,k:'esc',st:600}};
+/* Fuerza (lunes y jueves, antes de escalar): 3 bloques */
+const SG={
+ A:{B:"Sentadilla goblet 3×10 · Peso muerto rumano 3×10 · Step-down lateral 3×8/pierna (rodilla alineada) · Isométrico Spanish squat 3×45\"",
+    C:"Sentadilla frontal o goblet pesada 4×5 · Peso muerto rumano 4×6 · Búlgara 3×6/pierna · Isométrico Spanish squat 3×45\"",
+    S:"Sentadilla frontal 3×4 en contraste con 3×5 saltos a cajón bajo · Peso muerto rumano 3×5 · Búlgara 3×6/pierna",
+    T:"Sentadilla goblet 2×6 · Peso muerto rumano 2×6 · Isométrico Spanish squat 2×45\""},
+ B:{B:"Hip thrust 3×10 · Remo con mancuerna 3×10/brazo · Press militar con mancuernas 3×10 · Gemelo a una pierna 3×15",
+    C:"Hip thrust pesado 4×6 · Remo pendlay 4×6 · Press militar 4×6 · Gemelo con peso 3×12",
+    S:"Peso muerto con KB o trap bar 3×4 · Push press 3×5 · Remo invertido 3×8 · Saltos de gemelo 3×10",
+    T:"Hip thrust 2×6 · Remo 2×8 · Press militar 2×6"}};
+const SE={
+ A:{B:"Suspensiones en regleta de 20 mm, agarre medio abierto: 6×10\" al 75–80% (rec. 2') · Dominadas 4×6 · Scap pull-ups 2×10",
+    C:"Suspensiones máximas en 20 mm con lastre: 6×10\" al 85–90% (rec. 3') · Dominadas lastradas 5×4",
+    S:"Suspensiones máximas 5×7\" (rec. 3') · Dominadas explosivas 4×4 · Bloqueos a 90° 3×10\"/brazo",
+    T:"Suspensiones 4×10\" al 75% · Dominadas 3×4"},
+ B:{B:"Repeaters 7\"/3\" ×6 en 20 mm, 3 series (rec. 3') · Bloqueos a 90° 3×10\"/brazo · Rotación externa con banda 3×12 · Flexiones 3×10",
+    C:"Repeaters 7\"/3\" ×6, 4 series · Dominadas typewriter 3×4/lado · Fondos o flexiones 3×10",
+    S:"Repeaters 7\"/3\" ×7, 4 series · Pinza en bloque 4×10\"/mano · Flexiones explosivas 3×6",
+    T:"Repeaters 7\"/3\" ×6, 2 series · Rotación externa con banda 2×12"}};
+const SH={
+ A:{B:"Zancadas caminando con saco de 20 kg 3×20 m · Farmer carry 2×24 kg 3×40 m · Pallof press 3×10/lado",
+    C:"Zancadas con saco 4×25 m · Farmer carry pesado 4×50 m · Plancha lateral con remo 3×8/lado",
+    S:"4 rondas a ritmo de competición: 25 m zancadas con saco + 50 m farmer carry + 10 cal echo bike (rec. 1')",
+    T:"2 rondas suaves: 20 m zancadas con saco + 40 m farmer carry"},
+ B:{B:"Wall balls 6 kg 4×15 · KB swing 4×15 · Burpee broad jump 3×6 · Hollow hold 3×20\"",
+    C:"EMOM 12': minuto 1, 15 wall balls · minuto 2, 12 KB swings · minuto 3, 8 burpee broad jumps",
+    S:"3 rondas a ritmo de competición: 30 wall balls + 250 m ski + 10 burpee broad jumps (rec. 90\")",
+    T:"EMOM 8' suave: 10 wall balls / 8 KB swings"}};
+function strength(w,v,knee){
+  const c=plan(w).c, ph={P:'B',B:'B',X:'B',C:'C',D:'C',S:'S',T:'T',R:'T'}[c]||'B';
+  const dl=c=='D'?' (descarga: quita 1 serie por ejercicio y baja a RPE 6)':'';
+  const short=c=='R'&&v=='B';
+  let d="Calentamiento 5': movilidad dinámica y 2 series de aproximación.\n1 · General (20'): "+SG[v][ph]+dl+".\n2 · Escalada (20'): "+SE[v][ph]+dl+". Antes de escalar: deja margen en los dedos (RPE 7–8).\n3 · HYROX (15'): "+SH[v][ph]+dl+".";
+  if(short)d="Activación de competición (30'): 2×6 sentadilla goblet ligera, 3×5\" suspensiones al 60%, 2 rondas de 10 wall balls suaves.";
+  if(knee=='rojo')d+="\nRodilla en rojo: cambia zancadas, búlgara y saltos por isométricos y step-ups bajos sin dolor.";
+  return {...R('Fuerza '+(v=='A'?'A · pierna, dedos y carries':'B · cadera, repeaters y potencia'),d,short?30:60,c=='D'||c=='T'||c=='R'?6:7,'f'),role:'f'+v};
+}
+const MA=R('Movilidad dinámica · cadera y tobillo',"CARs de cadera 5/lado · Transiciones 90/90 sin manos 2×8 · Lift-offs de rotación interna en 90/90 2×6/lado · Rotación externa en cuadrupedia controlada 2×8/lado · Cossack squat 2×6/lado · Rocking de tobillo rodilla a pared 2×12/lado · CARs de tobillo 5/lado.",15,2,'m');
+const MB=R('Movilidad dinámica · hombro, muñeca y torácica',"CARs de hombro 5/lado · Wall slides 2×10 · Scap push-ups 2×10 · Thread the needle activo 2×8/lado · Rotación externa con banda 2×12 · Rocks de muñeca en cuadrupedia (palmas y dorsos) 2×10 · CARs de muñeca 5/lado · Scap pull-ups 2×8.",15,2,'m');
+const FIX={box:{t:'HYROX',d:'Clase de HYROX en el box. Sube la foto de la pizarra para contarla en la carga.',dur:60,rpe:8,k:'box',st:570},esc:{t:'Escalada',d:'Rocódromo.',dur:120,rpe:7,k:'esc',st:600}};
 const HARD=['box','race','h'];
 
 /* ---------- Almacenamiento (Supabase + copia local) ---------- */
@@ -417,7 +458,7 @@ function generate(wk,lastPain){
   const list=[...keep];
   const old=Object.fromEntries(wk.sessions.filter(s=>s.fx).map(s=>[s.id,s]));
   wk.fixed.forEach(f=>{const b=FIX[f.k];const id='fx-'+f.day+'-'+f.k;const o=old[id]||{};
-    list.push({id,fx:1,k:f.k,t:b.t,d:b.d,dur:f.dur||b.dur,rpe:b.rpe,day:f.day,st:f.st,done:o.done||false,am:o.am,ar:o.ar,pain:o.pain})});
+    list.push({id,fx:1,k:f.k,t:b.t,d:b.d,dur:o.dur||f.dur||b.dur,rpe:o.rpe||b.rpe,day:f.day,st:f.st,done:o.done||false,am:o.am,ar:o.ar,pain:o.pain,notes:o.notes,pb:o.pb,img:o.img,wod:o.wod,km:o.km})});
   const wm=wk.mon?parse(wk.mon):curMon;
   G.goals.forEach(g=>{const gd=parse(g.date),d=Math.round((gd-wm)/864e5);if(d>=0&&d<7&&!list.some(s=>s.id=='race-'+g.id))list.push({id:'race-'+g.id,fx:1,k:'race',t:'COMPETICIÓN · '+g.name,d:(g.notes?g.notes+' ':'')+"Calentamiento: 10' suave + movilidad A + 3 rectas.",dur:120,rpe:9,day:d,st:540,done:false})});
   const raceDays=list.filter(s=>s.k=='race').map(s=>s.day);
@@ -431,14 +472,14 @@ function generate(wk,lastPain){
   const flex=[];
   if(t.q&&!doneKinds.has('q'))flex.push(runify(t.q,'q'));
   if(t.l&&!raceDays.length&&!doneKinds.has('l')){let l=runify(t.l,'l');
-    if(boxes>=3){l.dur=Math.max(30,l.dur-15);l.d+=" (acortado 15' porque hay 3 clases de HYROX)."}
+    if(boxes>=3){l=null;const q=flex.find(x=>x.role=='q');if(q&&q.k=='run'){q.dur+=10;q.d+=" Añade 10' suaves al final (esta semana no hay rodaje largo)."}warn.push('Hay 3 clases de HYROX (el domingo también): se quita el rodaje largo, porque en cada clase se corren unos 3–4 km. El miércoles suma 10\' suaves al final.')}
     if(boxes==1&&l.k=='run'){l.d+=' Añade al final 3 rondas: 500 m ski, 20 wall balls, 40 m de zancadas.';l.dur+=15;warn.push('Solo hay 1 clase de HYROX: el largo del fin de semana incluye estaciones.')}
-    flex.push(l)}
+    if(l)flex.push(l)}
   if(boxes==0&&!doneKinds.has('h'))flex.push({...R('Sesión híbrida en sustitución de HYROX','4 rondas: 550 m de carrera (o 500 m de remo si la rodilla está en rojo) + 500 m ski + 20 wall balls + 40 m de zancadas. Ritmo competición.',50,8,'h'),role:'h',id:'h-'+Date.now()});
   if(boxes==0)warn.push('Sin HYROX esta semana: se añade una sesión híbrida que lo sustituye.');
-  if(t.e&&!doneKinds.has('e')){if(boxes>=3)warn.push('Con 3 clases de HYROX se quita el rodaje suave para no pasar de carga.');else flex.push(runify(t.e,'e'))}
-  if(!doneKinds.has('f'))flex.push({...FZ,role:'f',id:'f-'+Date.now()});
-  [MA,MB,MA].forEach((m,i)=>{if(!doneKinds.has('m'+i))flex.push({...m,role:'m'+i,id:'m'+i+'-'+Date.now()})});
+  const escDays=wk.fixed.filter(f=>f.k=='esc').map(f=>f.day).sort();
+  ['A','B'].forEach((v,i)=>{if(!doneKinds.has('f'+v)){const f=strength(wk.w,v,knee);f.id='f'+v+'-'+Date.now();f.pref=escDays[i]??-1;flex.unshift(f)}});
+  [MA,MB].forEach((m,i)=>{if(!doneKinds.has('m'+i))flex.push({...m,role:'m'+i,id:'m'+i+'-'+Date.now()})});
   if(knee=='rojo')warn.push('Rodilla en rojo: las carreras pasan a bici, remo o ski. Si sigue así 2 semanas, pide valoración presencial al fisio.');
   raceDays.forEach(rd=>{if(wk.fixed.some(f=>f.k=='box'&&f.day==rd-1))warn.push('El día antes de competir, cambia HYROX por 20\' de activación suave.');if(rd>0&&wk.w!=NW())warn.push('Competición esta semana: se quita el rodaje largo; la calidad va al menos 2 días antes.')});
 
@@ -452,11 +493,12 @@ function generate(wk,lastPain){
     if(s.k!='m'&&!isTrain&&trainDays().size>=6)return -500;
     const adjHard=[d-1,d+1].filter(x=>x>=0&&x<7&&hardDay(x)).length;
     switch(s.role){
-      case 'q':case 'h': if(box||cl)sc-=200; if(hasR(d,'l'))sc-=200; sc-=3*adjHard; if(d<5)sc+=4; if(hasR(d-1,'l')||hasR(d+1,'l'))sc-=3; if(raceDays.some(rd=>d<rd&&d>=rd-2)||raceDays.includes(d+1))sc-=50; break;
-      case 'l': if(box)sc-=200; if(cl)sc-=80; if(hasR(d,'q')||hasR(d,'h'))sc-=200; if(d>=5)sc+=6; if(hasR(d-1,'q')||hasR(d+1,'q'))sc-=3; break;
+      case 'fA':case 'fB': if(s.pref==d)sc+=20; if(box)sc-=40; if(hasR(d,'q')||hasR(d,'l')||hasR(d,'h'))sc-=30; if(hasR(d,'fA')||hasR(d,'fB'))sc-=200; if(list.some(x=>(x.role=='fA'||x.role=='fB')&&Math.abs(x.day-d)==1))sc-=4; break;
+      case 'q':case 'h': if(box||cl)sc-=200; if(hasR(d,'fA')||hasR(d,'fB'))sc-=60; if(d==2)sc+=4; if(hasR(d,'l'))sc-=200; sc-=3*adjHard; if(d<5)sc+=4; if(hasR(d-1,'l')||hasR(d+1,'l'))sc-=3; if(raceDays.some(rd=>d<rd&&d>=rd-2)||raceDays.includes(d+1))sc-=50; break;
+      case 'l': if(box)sc-=200; if(cl)sc-=80; if(hasR(d,'fA')||hasR(d,'fB'))sc-=60; if(d==5)sc+=1; if(hasR(d,'q')||hasR(d,'h'))sc-=200; if(d>=5)sc+=6; if(hasR(d-1,'q')||hasR(d+1,'q'))sc-=3; break;
       case 'e': if(hasR(d,'q')||hasR(d,'l')||hasR(d,'h'))sc-=200; if(cl)sc+=4; if(box)sc-=30; if(hardDay(d+1))sc-=1; if(hasR(d,'f'))sc-=2; if(['q','l','h'].some(r=>hasR(d-1,r)||hasR(d+1,r)))sc-=3; break;
       case 'f': if(cl)sc+=4; if(box)sc-=15; if(hasR(d,'q')||hasR(d,'l'))sc-=4; if(hasR(d,'e'))sc-=2; if(hasR(d+1,'q')||hasR(d+1,'l'))sc-=2; break;
-      default: if(list.some(x=>x.day==d&&x.k=='m'))sc-=300; if(box)sc-=2; if(list.some(x=>x.k=='m'&&Math.abs(x.day-d)==1))sc-=3; if(!isTrain)sc+=1;
+      default: if(list.some(x=>x.day==d&&x.k=='m'))sc-=300; if(box)sc-=2; if(hasR(d,'q')||hasR(d,'l'))sc+=3; if(hasR(d,'fA')||hasR(d,'fB'))sc-=3; if(list.some(x=>x.k=='m'&&Math.abs(x.day-d)==1))sc-=3; if(!isTrain)sc+=1;
     }
     return sc;
   };
@@ -646,6 +688,12 @@ function sessionSheet(wk,m,s,after){
     if(ex)body+=`<div class="exs">${ex.map(([id,dose])=>`<div class="ex ty-${ty}">${fig(id,ty=='fu'?'#eef2ff':'#fdeef7')}<div><b>${esc(EX[id].n)}</b><span class="ds">${esc(dose)}</span><p>${esc(EX[id].c)}</p></div></div>`).join('')}</div>`;
     else body+=`<div class="desc">${esc(s.d||'Sin descripción.')}</div>`;
     if(ty=='ru'&&s.k!='x')body+=`<h3>Tus ritmos</h3><div class="zn"><div><b>${z.Z}</b>Suave Z2 /km</div><div><b>${z.U}</b>Umbral /km</div><div><b>${z.RC}</b>Ritmo competición /km</div><div><b>${z.I}</b>Intervalos /km</div></div>`;
+  }else if(s.k=='box'){
+    body+=`<h3>La pizarra</h3>${s.img?`<img src="${esc(s.img)}" alt="Foto de la pizarra" class="bimg">`:'<p class="muted small">Haz una foto a la pizarra: la app transcribe el entreno, estima minutos, RPE y km de carrera, y lo suma a la carga. El entreno del box no se cambia.</p>'}
+    ${s.wod?`<div class="desc wod">${esc(s.wod)}</div>`:''}
+    <div class="row" style="margin-top:12px"><label class="upl">${s.img?'Cambiar foto':'Subir foto de la pizarra'}<input type="file" accept="image/*" id="bF"></label>${s.img?'<button class="sm ghost" id="bR">Volver a leer</button>':''}</div>
+    <p class="muted small" id="bM" role="status"></p>
+    <div class="row"><label class="fld">Minutos<input type="number" id="bD" min="0" value="${s.dur??60}" style="width:100px"></label><label class="fld">Km de carrera<input type="number" id="bK" step="0.1" min="0" value="${s.km??3.5}" style="width:100px"></label></div>`;
   }else if(s.d)body+=`<div class="desc" style="margin-top:14px">${esc(s.d)}</div>`;
   body+=`<h3>Registro</h3><button class="donebtn" id="sDone" aria-pressed="${!!s.done}">${s.done?'✓ Hecho':'Marcar como hecho'}</button>
   <div class="fld">Esfuerzo percibido (RPE)${scale(1,10,s.ar,'rpe','rpe')}</div>
@@ -670,6 +718,21 @@ function sessionSheet(wk,m,s,after){
   if(q('sDay'))q('sDay').onchange=e=>{const d=+e.target.value;s.day=d;if(d<0)s.st=0;else{const st=slot(wk.sessions.filter(x=>x!==s),d,s.dur,wk.blocks);s.st=st<0?S.win[d][0]:st}sv();sessionSheet(wk,m,s,after)};
   q('sSt').onchange=e=>{s.st=mins(e.target.value);sv()};
   if(q('sDel'))q('sDel').onclick=()=>{wk.sessions=wk.sessions.filter(x=>x!==s);sv();sheet.close()};
+  if(s.k=='box'){
+    const bm=q('bM'),num=v=>v===''?null:+v;
+    q('bD').onchange=e=>{s.dur=num(e.target.value)??60;if(s.done)s.am=s.dur;sv()};
+    q('bK').onchange=e=>{s.km=num(e.target.value);sv()};
+    const doRead=async()=>{bm.textContent='Leyendo la pizarra…';try{const x=await readBoard(s.img);if(x.texto)s.wod=x.texto;if(x.minutos)s.dur=+x.minutos;if(x.rpe){s.rpe=+x.rpe;if(s.ar==null||s.ar==='')s.ar=+x.rpe}if(x.km!=null)s.km=+x.km;sv();sessionSheet(wk,m,s,after)}catch(e){bm.textContent='La lectura automática aún no está activada: apunta minutos, RPE y km a mano.'}};
+    q('bF').onchange=async e=>{const f=e.target.files[0];if(!f)return;bm.textContent='Guardando foto…';try{s.img=await shrink(f);sv();sessionSheet(wk,m,s,after);doReadAgain()}catch(err){bm.textContent='No se pudo abrir la imagen.'}};
+    const doReadAgain=()=>{const b=sheet.querySelector('#bR');if(b)b.click()};
+    if(q('bR'))q('bR').onclick=doRead;
+  }
+}
+function shrink(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};im.onerror=ko;im.src=r.result};r.onerror=ko;r.readAsDataURL(file)})}
+async function readBoard(dataUrl){
+  const C=window.APULMON||{};const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(C.url+'/functions/v1/leer-pizarra',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key,Authorization:'Bearer '+session.access_token},body:JSON.stringify({image:dataUrl.split(',')[1],media_type:'image/jpeg'})});
+  if(!r.ok)throw new Error('http '+r.status);return r.json();
 }
 function addSheet(wk,m,after){
   openSheet(`<div class="sh-hd ty-ot"><span class="tg">Nueva</span><button class="xb" data-close aria-label="Cerrar">×</button><h2>Añadir actividad</h2><p>Se queda fija aunque se recoloque la semana.</p></div>
@@ -700,7 +763,7 @@ function loadCard(wk,rowsInfo){
   return `<section class="box"><h3>Carga semanal acumulada</h3>
   <div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="bigv">${act}</div><span class="muted small">UA hechas de ${plan} planificadas</span></div><span class="pill" style="background:var(--soft)">${plan?Math.round(act/plan*100):0}%</span></div>
   <div class="prog"><i style="width:${plan?Math.min(100,act/plan*100):0}%"></i></div>
-  <div class="kp"><div class="${acwr&&(acwr>1.3||acwr<.8)?'al':''}"><b>${acwr?acwr.toFixed(2):'–'}</b>Ratio agudo:crónico (seguro 0,8–1,3)</div><div class="${jump>15?'al':''}"><b>${jump==null?'–':(jump>0?'+':'')+Math.round(jump)+'%'}</b>Cambio frente a la semana anterior</div><div><b>${esc(tpl(cw).km)}</b>km de carrera previstos</div></div>
+  <div class="kp"><div class="${acwr&&(acwr>1.3||acwr<.8)?'al':''}"><b>${acwr?acwr.toFixed(2):'–'}</b>Ratio agudo:crónico (seguro 0,8–1,3)</div><div class="${jump>15?'al':''}"><b>${jump==null?'–':(jump>0?'+':'')+Math.round(jump)+'%'}</b>Cambio frente a la semana anterior</div><div><b>${wk.gen?Math.round(wk.sessions.filter(s=>s.k=='run'&&s.day>=0).reduce((a,s)=>a+s.dur,0)/6.2):esc(tpl(cw).km)}${(bk=>bk?' + '+bk:'')(Math.round(wk.sessions.filter(s=>s.k=='box'&&s.day>=0).reduce((a,s)=>a+(s.km==null||s.km===''?3.5:+s.km),0)*10)/10)}</b>km de carrera previstos (propios + HYROX)</div></div>
   ${vis.length>1?`<div class="cols" aria-label="Carga de las últimas semanas">${vis.map(r=>{const a=r.w==cw?act:r.act,p=r.w==cw?plan:r.plan;return `<div class="${r.w==cw?'cur':''}"><div class="c" style="height:${Math.max(4,p/mx*100)}%"><i style="height:${p?a/p*100:0}%"></i></div>S${r.w}</div>`}).join('')}</div>`:''}
   <p class="muted small" style="margin-top:10px">UA = minutos × esfuerzo (RPE). Marca cada entreno al terminarlo con su RPE real.</p></section>`;
 }
@@ -793,7 +856,7 @@ async function vPlan(){
       [['hy','HYROX'],['es','Escalada'],['fu','Fuerza'],['mo','Movilidad']].forEach(([k,l])=>{const c=cnt(k);if(c)chips.push([k,l+(c>1?' ×'+c:'')])})}
     else{if(w==n)chips.push(['ra','Competición '+fdate(RACE())]);
       [t.q,t.l,t.e].filter(Boolean).forEach(r=>chips.push([TY(r),r.t]));
-      if(hy)chips.push(['hy','HYROX'+(hy>1?' ×'+hy:'')]);if(es)chips.push(['es','Escalada'+(es>1?' ×'+es:'')]);chips.push(['fu','Fuerza'],['mo','Movilidad ×3'])}
+      if(hy)chips.push(['hy','HYROX'+(hy>1?' ×'+hy:'')]);if(es)chips.push(['es','Escalada'+(es>1?' ×'+es:'')]);chips.push(['fu','Fuerza ×2'],['mo','Movilidad ×2'])}
     const c=t.c||'B';
     h+=`<div class="week${w==cw?' cur':''}"><div class="wh"><b>${w<1?'Previo':'Semana '+w}${w==cw?' · ahora':''}</b><span class="muted small">${fdate(m)} – ${fdate(addD(m,6))}</span></div>
     <div class="row" style="margin-top:6px"><span class="ph ph-${c}">${esc(t.ph)}</span><span class="muted small">${esc(t.km)} km de carrera</span></div>
